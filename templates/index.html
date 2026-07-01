@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Books Management System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 24px; color: #222; }
+  h2 { text-align: center; margin-bottom: 20px; font-size: 20px; color: #1a1a2e; }
+
+  .top { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+
+  /* FORM */
+  .form-box {
+    background: #fff; border: 1px solid #ccc; border-radius: 8px;
+    padding: 18px 20px; flex: 1; min-width: 280px;
+  }
+  .form-box h3 { font-size: 13px; font-weight: 600; color: #555; text-transform: uppercase; margin-bottom: 14px; }
+  .field { display: flex; align-items: center; margin-bottom: 10px; }
+  .field label { width: 90px; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .field input {
+    flex: 1; padding: 6px 9px; border: 1px solid #bbb;
+    border-radius: 5px; font-size: 13px;
+  }
+  .field input:focus { outline: none; border-color: #2563eb; }
+  #isbn { background: #eef2ff; font-weight: 600; }
+
+  /* BUTTONS */
+  .btn-box {
+    background: #fff; border: 1px solid #ccc; border-radius: 8px;
+    padding: 18px 20px; display: flex; flex-direction: column;
+    gap: 10px; justify-content: center; min-width: 140px;
+  }
+  .btn-row { display: flex; gap: 10px; }
+  button {
+    flex: 1; padding: 9px 0; border: none; border-radius: 6px;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s;
+  }
+  button:hover { opacity: .85; }
+  .btn-search { background: #2563eb; color: #fff; }
+  .btn-edit   { background: #16a34a; color: #fff; }
+  .btn-delete { background: #dc2626; color: #fff; }
+  .btn-add    { background: #9333ea; color: #fff; }
+  .btn-clear  { background: #6b7280; color: #fff; }
+
+  /* PROMPT */
+  .prompt-box {
+    background: #fff; border: 1px solid #ccc; border-radius: 8px;
+    padding: 18px 20px; flex: 1; min-width: 220px;
+  }
+  .prompt-box h3 { font-size: 13px; font-weight: 600; color: #555; text-transform: uppercase; margin-bottom: 10px; }
+  #prompt {
+    min-height: 80px; padding: 10px 12px; border-radius: 6px;
+    border: 1px solid #ddd; font-size: 14px; font-weight: 600;
+    background: #f9fafb; color: #333; line-height: 1.5;
+  }
+  #prompt.success { background: #f0fdf4; color: #15803d; border-color: #86efac; }
+  #prompt.error   { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+  #prompt.info    { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+  /* LIST */
+  .list-box {
+    background: #fff; border: 1px solid #ccc; border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .list-box h3 { font-size: 13px; font-weight: 600; color: #555; text-transform: uppercase; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #1a1a2e; color: #fff; padding: 8px 10px;
+    text-align: left; font-size: 12px;
+  }
+  td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+  tr:hover td { background: #f0f9ff; }
+  .tfoot td { font-weight: 700; background: #f1f5f9; border-top: 2px solid #cbd5e1; }
+  .summary { font-size: 13px; color: #555; margin-top: 10px; }
+  .summary span { font-weight: 700; color: #1a1a2e; }
+</style>
+</head>
+<body>
+
+<h2>📚 Books Management System</h2>
+
+<div class="top">
+  <!-- FORM -->
+  <div class="form-box">
+    <h3>Form</h3>
+    <div class="field"><label>ISBN #:</label><input id="isbn" type="text" placeholder="e.g. 1"></div>
+    <div class="field"><label>Title:</label><input id="title" type="text"></div>
+    <div class="field"><label>Copyright:</label><input id="copyright" type="text"></div>
+    <div class="field"><label>Edition:</label><input id="edition" type="text"></div>
+    <div class="field"><label>Price:</label><input id="price" type="number" step="0.01" min="0"></div>
+    <div class="field"><label>Quantity:</label><input id="quantity" type="number" min="0"></div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="btn-box">
+    <div class="btn-row">
+      <button class="btn-search" onclick="doSearch()">SEARCH</button>
+      <button class="btn-edit"   onclick="doEdit()">EDIT</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-delete" onclick="doDelete()">DELETE</button>
+      <button class="btn-add"    onclick="doAdd()">ADD</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-clear"  onclick="clearForm()">CLEAR</button>
+    </div>
+  </div>
+
+  <!-- PROMPT -->
+  <div class="prompt-box">
+    <h3>Prompt</h3>
+    <div id="prompt">Ready.</div>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="list-box">
+  <h3>List</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ISBN</th><th>Title</th><th>Copyright</th>
+        <th>Edition</th><th>Price</th><th>Quantity</th><th>TOTAL</th>
+      </tr>
+    </thead>
+    <tbody id="book-list"></tbody>
+    <tfoot id="book-foot"></tfoot>
+  </table>
+  <div class="summary" id="summary"></div>
+</div>
+
+<script>
+  // Load list on page load
+  window.onload = loadList;
+
+  function setPrompt(msg, type) {
+    const el = document.getElementById('prompt');
+    el.textContent = msg;
+    el.className = type || '';
+  }
+
+  function getForm() {
+    return {
+      isbn:      document.getElementById('isbn').value.trim(),
+      title:     document.getElementById('title').value.trim(),
+      copyright: document.getElementById('copyright').value.trim(),
+      edition:   document.getElementById('edition').value.trim(),
+      price:     document.getElementById('price').value.trim(),
+      quantity:  document.getElementById('quantity').value.trim(),
+    };
+  }
+
+  function fillForm(book) {
+    document.getElementById('isbn').value      = book.isbn || '';
+    document.getElementById('title').value     = book.title || '';
+    document.getElementById('copyright').value = book.copyright || '';
+    document.getElementById('edition').value   = book.edition || '';
+    document.getElementById('price').value     = book.price || '';
+    document.getElementById('quantity').value  = book.quantity || '';
+  }
+
+  function clearForm() {
+    ['isbn','title','copyright','edition','price','quantity']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('isbn').focus();
+    setPrompt('Form cleared.', '');
+  }
+
+  async function post(url, data) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  }
+
+  async function loadList() {
+    const res = await fetch('/api/books');
+    const data = await res.json();
+    const tbody = document.getElementById('book-list');
+    const tfoot = document.getElementById('book-foot');
+    tbody.innerHTML = '';
+
+    data.books.forEach(b => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${b.isbn}</td>
+        <td>${b.title}</td>
+        <td>${b.copyright}</td>
+        <td>${b.edition}</td>
+        <td>${parseFloat(b.price).toFixed(2)}</td>
+        <td>${b.quantity}</td>
+        <td><strong>${parseFloat(b.total).toFixed(2)}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const totalQty = data.books.reduce((s,b) => s + b.quantity, 0);
+    tfoot.innerHTML = `
+      <tr class="tfoot">
+        <td colspan="5"></td>
+        <td>${totalQty}</td>
+        <td>${parseFloat(data.grand_total).toFixed(2)}</td>
+      </tr>`;
+
+    document.getElementById('summary').innerHTML =
+      `Total Books: <span>${data.books.length}</span> &nbsp;|&nbsp;
+       Grand Total: <span>${parseFloat(data.grand_total).toFixed(2)}</span>`;
+  }
+
+  async function doSearch() {
+    const f = getForm();
+    const r = await post('/api/search', {isbn: f.isbn});
+    if (r.status === 'found') {
+      fillForm(r.book);
+      setPrompt(r.message, 'success');
+    } else if (r.status === 'not_found') {
+      // clear fields except ISBN
+      ['title','copyright','edition','price','quantity']
+        .forEach(id => document.getElementById(id).value = '');
+      setPrompt(r.message, 'error');
+    } else {
+      setPrompt(r.message, 'error');
+    }
+  }
+
+  async function doAdd() {
+    const f = getForm();
+    if (!f.isbn || !f.title) {
+      setPrompt('NO RECORD TO ADD', 'error');
+      document.getElementById('isbn').focus();
+      return;
+    }
+    const r = await post('/api/add', f);
+    if (r.status === 'success') {
+      setPrompt(r.message, 'success');
+      clearForm();
+      loadList();
+    } else if (r.status === 'exists') {
+      setPrompt(r.message, 'error');
+      document.getElementById('isbn').focus();
+    } else {
+      setPrompt(r.message, 'error');
+    }
+  }
+
+  async function doEdit() {
+    const f = getForm();
+    if (!f.isbn || !f.title) {
+      setPrompt('NO RECORD TO EDIT', 'error');
+      return;
+    }
+    const r = await post('/api/edit', f);
+    if (r.status === 'success') {
+      setPrompt(r.message, 'success');
+      loadList();
+    } else if (r.status === 'not_found') {
+      setPrompt(r.message, 'error');
+    } else {
+      setPrompt(r.message, 'error');
+    }
+  }
+
+  async function doDelete() {
+    const f = getForm();
+    if (!f.isbn) {
+      setPrompt('Please enter an ISBN# to delete.', 'error');
+      return;
+    }
+    if (!confirm('Are you sure you want to delete ISBN# ' + f.isbn + '?')) return;
+    const r = await post('/api/delete', {isbn: f.isbn});
+    if (r.status === 'success') {
+      setPrompt(r.message, 'success');
+      clearForm();
+      loadList();
+    } else {
+      setPrompt(r.message, 'error');
+    }
+  }
+</script>
+</body>
+</html>
